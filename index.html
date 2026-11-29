@@ -541,7 +541,7 @@ var SB={url:"", key:"", space:"", on:false, err:"", lastRemote:"", pushT:null, p
 function sbLoad(){
   var c=lsGet("ts27.sb");
   if(c&&c.url&&c.key&&c.space){
-    SB.url=String(c.url).replace(/\/+$/,""); SB.key=c.key; SB.space=c.space; SB.on=true;
+    SB.url=String(c.url).trim().replace(/\/+$/,"").replace(/\/rest\/v1$/,""); SB.key=String(c.key).trim(); SB.space=String(c.space).trim(); SB.on=true;
   }
 }
 function sbSave(url,key,space){
@@ -550,7 +550,10 @@ function sbSave(url,key,space){
   sbLoad();
 }
 function sbHeaders(extra){
-  var h={apikey:SB.key, Authorization:"Bearer "+SB.key};
+  // Neue publishable Schlüssel (sb_...) dürfen nicht als Bearer Token geschickt werden,
+  // sonst versucht PostgREST sie als JWT zu lesen und antwortet mit 401.
+  var h={apikey:SB.key};
+  if(/^eyJ/.test(SB.key)) h.Authorization="Bearer "+SB.key;
   if(extra) for(var k in extra) h[k]=extra[k];
   return h;
 }
